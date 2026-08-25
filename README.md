@@ -1,262 +1,742 @@
 # Medical Supply Management System
 
-A Flask-based medical inventory and supply management system with machine-learning-based expiry-risk prediction. The application manages medical stores, medicines, products, customer orders, inventory batches, and medicine availability while using Logistic Regression to identify inventory batches that are at risk of expiring before they can be sold.
+A Flask-based web application for managing medical stores, medicines, products, customer orders, and inventory records through a centralized database-driven system.
 
-## Features
+The system provides a simple interface for maintaining medical supply information, recording medicine and product orders, managing inventory records, searching for available items, and interacting with the underlying relational database through SQLAlchemy ORM.
 
-### Medical Supply Management
+---
 
-* Add and manage medical store information
-* Maintain medicine and product lists
-* Record medicine and product orders
-* View stored orders
-* Delete order records
-* Search medicine and product availability
+## 📌 Overview
 
-### Inventory Management
+Medical supply management involves maintaining accurate information about medicines, products, medical stores, customer orders, and available inventory.
 
-* Add medicine inventory batches
-* Track remaining quantity
-* Store expiry dates
-* Record average daily sales
-* Maintain inventory data in MySQL
+This project provides a web-based solution for organizing these operations in one application.
 
-### Machine Learning-Based Expiry Prediction
+The backend is built using **Python and Flask**, while **Flask-SQLAlchemy** is used as the ORM layer for database operations. The application is designed to work with relational databases and can use a local SQLite database during development or a configured database such as MySQL through the `DATABASE_URL` environment variable.
 
-* Logistic Regression classification
-* Automatic risk prediction when inventory is added
-* Uses quantity remaining, days until expiry, and average daily sales as prediction features
-* Identifies batches with a higher likelihood of expiring before being sold
-* Stores prediction results in an expiry-alert table
-* Displays expiry-risk results through the web application
-
-## Machine Learning
-
-The system uses a Logistic Regression model to classify inventory batches into expiry-risk categories.
-
-The model uses three features:
-
-* `quantity_remaining`
-* `days_left`
-* `avg_daily_sale`
-
-During model training, the system calculates the expected number of days required to sell the remaining inventory:
+The application follows a simple architecture:
 
 ```text
-expected_days_to_sell = quantity_remaining / avg_daily_sale
+User
+  |
+  v
+Web Interface
+  |
+  v
+Flask Application
+  |
+  v
+SQLAlchemy ORM
+  |
+  v
+Relational Database
 ```
 
-A batch is considered high risk when the expected selling time exceeds the number of days remaining before expiry.
+---
 
-The trained model is serialized using Python's `pickle` module and reused by the Flask application for batch-level predictions.
+# 🚀 Features
 
-## System Workflow
+## 1. Medical Store Management
+
+The application allows users to maintain information related to medical stores.
+
+Features include:
+
+* Add medical store information
+* Store owner details
+* Store contact information
+* Store address information
+* View stored medical store records
+
+---
+
+## 2. Medicine Management
+
+The medicine management module allows the application to maintain medicine-related records.
+
+Features include:
+
+* Add medicine records
+* Store customer information
+* Record medicine orders
+* Maintain medicine details
+* View stored medicine/order records
+* Delete existing records
+
+---
+
+## 3. Product Management
+
+The system also supports management of medical products.
+
+Features include:
+
+* Add products
+* Store product information
+* View available products
+* Search products
+* Maintain product records
+
+---
+
+## 4. Inventory Management
+
+The application maintains inventory information through database-backed records.
+
+Inventory-related operations include:
+
+* Store inventory information
+* Maintain available quantities
+* Record medicine/product information
+* View inventory records
+* Organize inventory data using relational database tables
+
+---
+
+## 5. Search and Availability
+
+The application provides search functionality for medicines and products.
+
+A user can search for an item and the system checks the database to determine whether the requested medicine or product is available.
+
+Example workflow:
 
 ```text
-Add Inventory Batch
+User enters item name
         |
         v
-Store Inventory in MySQL
+Flask receives request
         |
         v
-Calculate Days Until Expiry
+Database query
         |
         v
-Extract ML Features
-        |
-        v
-Logistic Regression Model
-        |
-        v
-Expiry Risk Prediction
-        |
-        +------------------+
-        |                  |
-        v                  v
-    Low Risk           High Risk
-                           |
-                           v
-                    Store Expiry Alert
-                           |
-                           v
-                    Display Results
+Item found?
+    /       \
+  Yes        No
+   |          |
+   v          v
+Available   Not Found
 ```
 
-## Technology Stack
+---
 
-### Backend
+## 6. Health Check Endpoint
 
-* Python
-* Flask
-* Flask-SQLAlchemy
-* PyMySQL / MySQLdb
+The application provides a lightweight health-check endpoint that can be used to verify whether the Flask application is running.
 
-### Machine Learning
+```http
+GET /health
+```
 
-* Scikit-learn
-* Logistic Regression
-* Pandas
-* Pickle
+Successful response:
 
-### Database
+```json
+{
+    "status": "ok"
+}
+```
 
-* MySQL
-* SQLAlchemy ORM
+This endpoint can also be useful when deploying the application to a cloud environment or when configuring application monitoring.
 
-### Frontend
+---
+
+# 🛠️ Technology Stack
+
+## Backend
+
+* **Python**
+* **Flask**
+* **Flask-SQLAlchemy**
+* **SQLAlchemy ORM**
+
+## Database
+
+* **MySQL**
+* **SQLite** for local/default development
+* **PyMySQL** for MySQL connectivity
+
+## Frontend
 
 * HTML
 * CSS
 * JavaScript
 * Jinja2 Templates
 
-## Project Structure
+## Development Tools
+
+* Git
+* GitHub
+* Python Virtual Environment
+* Flask Development Server
+
+---
+
+# 🏗️ Application Architecture
+
+The application follows a lightweight Flask-based architecture.
 
 ```text
-medical-supply-management-system/
+                    ┌─────────────────────┐
+                    │       User          │
+                    └──────────┬──────────┘
+                               │
+                               v
+                    ┌─────────────────────┐
+                    │  HTML/CSS/Jinja2    │
+                    │     Templates       │
+                    └──────────┬──────────┘
+                               │
+                               v
+                    ┌─────────────────────┐
+                    │   Flask Backend     │
+                    │      main.py        │
+                    └──────────┬──────────┘
+                               │
+                               v
+                    ┌─────────────────────┐
+                    │ Flask-SQLAlchemy    │
+                    │   SQLAlchemy ORM    │
+                    └──────────┬──────────┘
+                               │
+                               v
+                    ┌─────────────────────┐
+                    │ Relational Database │
+                    │   MySQL / SQLite    │
+                    └─────────────────────┘
+```
+
+---
+
+# 📂 Project Structure
+
+```text
+cloudproject/
 │
 ├── project/
+│   │
 │   ├── main.py
-│   ├── expiry_model.py
-│   ├── ml_utils.py
-│   ├── predict_expiry.py
+│   │
 │   ├── medical.sql
+│   │
 │   ├── requirements.txt
+│   │
 │   ├── static/
+│   │   ├── css/
+│   │   ├── js/
+│   │   └── images/
+│   │
 │   └── templates/
+│       ├── index.html
+│       ├── insert.html
+│       ├── medicine.html
+│       ├── post.html
+│       ├── search.html
+│       ├── items.html
+│       └── ...
 │
 ├── .gitignore
+│
 └── README.md
 ```
 
-## Database
+> The exact contents of the `static/` and `templates/` directories may evolve as the application is developed.
 
-The application uses MySQL with the following main tables:
+---
 
-* `addmp` — medicine catalogue
-* `addpd` — product catalogue
-* `posts` — medical store information
-* `medicines` — customer/order records
-* `inventory_batches` — medicine inventory and expiry information
-* `expiry_alerts` — machine-learning expiry-risk predictions
+# 🗄️ Database Design
 
-The database schema and sample data are provided in `project/medical.sql`.
+The application uses SQLAlchemy models to represent database entities.
 
-## Installation
+The current backend defines models for areas such as:
 
-### 1. Clone the repository
+* Medicines
+* Medical stores/posts
+* Additional products
 
-```bash
-git clone https://github.com/OG-Shrish/medical-supply-management-system.git
-cd medical-supply-management-system/project
+The database schema and SQL setup are provided through:
+
+```text
+project/medical.sql
 ```
 
-### 2. Create the MySQL database
+The database layer is accessed through:
 
-Open MySQL and execute:
-
-```bash
-mysql -u root -p < medical.sql
+```python
+Flask-SQLAlchemy
 ```
 
-Alternatively, import `medical.sql` using MySQL Workbench.
+This provides an ORM-based approach rather than requiring every database operation to be written as raw SQL inside the Flask routes.
 
-### 3. Configure the database connection
+---
 
-The Flask application reads the database connection from `config.json`.
+# 🔌 Database Configuration
 
-Update the local database URI with your MySQL username, password, host, and database configuration before running the application.
+The application reads its database configuration using the environment variable:
 
-### 4. Install dependencies
+```text
+DATABASE_URL
+```
+
+If `DATABASE_URL` is not provided, the application currently falls back to a local SQLite database:
+
+```text
+sqlite:///medical.db
+```
+
+For MySQL, the application can be configured using a MySQL SQLAlchemy connection string.
+
+Example:
+
+```text
+mysql+pymysql://username:password@localhost/database_name
+```
+
+For example:
+
+```text
+mysql+pymysql://root:password@localhost/medical_supply
+```
+
+### Important
+
+Database credentials should **never be committed to GitHub**.
+
+Use environment variables or an appropriate secret-management mechanism when running the application in a production environment.
+
+---
+
+# 🔐 Configuration and Security
+
+The application supports environment-based configuration for important values.
+
+For example:
+
+```text
+SECRET_KEY
+DATABASE_URL
+```
+
+The Flask application reads these values using environment variables.
+
+Example:
+
+```python
+app.secret_key = os.getenv(
+    "SECRET_KEY",
+    "development-secret-key"
+)
+```
+
+For local development, a development fallback is available.
+
+For production deployment, a strong secret should be supplied through an environment variable rather than relying on the development fallback.
+
+Similarly, database credentials should be supplied through environment configuration rather than hardcoded into source files.
+
+---
+
+# ⚙️ Installation
+
+## 1. Clone the Repository
+
+```bash
+git clone https://github.com/OG-Shrish/cloudproject.git
+```
+
+Move into the project directory:
+
+```bash
+cd cloudproject/project
+```
+
+---
+
+## 2. Create a Virtual Environment
+
+### Windows
+
+```bash
+python -m venv venv
+```
+
+Activate it:
+
+```bash
+venv\Scripts\activate
+```
+
+### Linux / macOS
+
+```bash
+python3 -m venv venv
+```
+
+Activate it:
+
+```bash
+source venv/bin/activate
+```
+
+---
+
+## 3. Install Dependencies
+
+Install the dependencies listed in `requirements.txt`:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Make sure the ML and database dependencies required by the application are installed, including:
-
-```bash
-pip install flask flask-sqlalchemy pymysql pandas scikit-learn
-```
-
-### 5. Train the expiry-risk model
-
-From the `project` directory:
-
-```bash
-python expiry_model.py
-```
-
-This trains the Logistic Regression model using the inventory data and generates:
+Current dependencies include:
 
 ```text
-expiry_model.pkl
+Flask==3.1.1
+Flask-SQLAlchemy==3.1.1
+PyMySQL==1.1.1
 ```
 
-### 6. Run the application
+---
+
+# 🗃️ Database Setup
+
+The repository contains the SQL database file:
+
+```text
+project/medical.sql
+```
+
+If using MySQL, create the required database and import the SQL schema/data.
+
+Example:
+
+```bash
+mysql -u root -p < medical.sql
+```
+
+Alternatively, the SQL file can be imported using:
+
+* MySQL Workbench
+* phpMyAdmin
+* MySQL command-line client
+
+After configuring the database, set:
+
+```text
+DATABASE_URL
+```
+
+to the appropriate SQLAlchemy connection string.
+
+Example:
+
+```text
+mysql+pymysql://root:password@localhost/medical_supply
+```
+
+---
+
+# ▶️ Running the Application
+
+From the `project` directory:
 
 ```bash
 python main.py
 ```
 
-Open the local Flask address shown in the terminal, typically:
+The Flask development server will normally start at:
 
 ```text
 http://127.0.0.1:5000/
 ```
 
-## Application Workflow
+Open the address in a web browser.
 
-1. Add medical store information.
-2. Maintain medicine and product catalogues.
-3. Record customer medicine/product orders.
-4. Add inventory batches with quantity, expiry date, and average daily sales.
-5. The system calculates expiry-risk automatically using the trained Logistic Regression model.
-6. The prediction is stored in the `expiry_alerts` table.
-7. Expiry-risk results can be viewed through the application.
+---
 
-## ML Components
+# 🔄 Application Workflow
 
-### `expiry_model.py`
+The overall application workflow can be summarized as:
 
-Retrieves inventory data from MySQL, calculates the training risk label, trains the Logistic Regression model, and saves the trained model as `expiry_model.pkl`.
+```text
+                Start Application
+                       |
+                       v
+                Flask Web Server
+                       |
+                       v
+                 Main Interface
+                       |
+          ┌────────────┼────────────┐
+          |            |            |
+          v            v            v
+      Medicines     Products     Medical Stores
+          |            |            |
+          └────────────┼────────────┘
+                       |
+                       v
+                 Order / Inventory
+                       |
+                       v
+                  Search Items
+                       |
+                       v
+                Database Queries
+                       |
+                       v
+                 Display Results
+```
 
-### `ml_utils.py`
+---
 
-Loads the trained model and provides a reusable `predict_risk()` function for individual inventory batches.
+# 🧩 Main Application Components
 
-### `predict_expiry.py`
+## `main.py`
 
-Runs expiry-risk prediction for inventory batches and creates or updates corresponding records in the `expiry_alerts` table.
+`main.py` contains the main Flask application.
 
-### `main.py`
+Responsibilities include:
 
-Provides the Flask web application, database models, routes, inventory management, medicine management, search functionality, and integration with the ML prediction pipeline.
+* Flask application initialization
+* Database configuration
+* SQLAlchemy initialization
+* Database models
+* Application routes
+* Medicine management
+* Medical store management
+* Product management
+* Search functionality
+* Inventory-related operations
+* Health-check endpoint
+* Rendering HTML templates
 
-## Project Goals
+---
 
-* Digitize medical inventory management
-* Improve visibility of available medicines and products
-* Track inventory batches and expiry dates
-* Identify potentially high-risk batches before expiry
-* Integrate machine learning into practical inventory management
-* Store and retrieve inventory risk information using a relational database
+## `medical.sql`
 
-## Future Improvements
+Contains the SQL database schema and sample database information used for setting up the relational database.
 
-* Demand forecasting using historical sales data
-* More advanced expiry-risk models
-* Automated stock-reordering recommendations
-* Email/SMS notifications for high-risk batches
-* Role-based authentication and access control
-* Interactive inventory analytics dashboard
-* Model evaluation using accuracy, precision, recall, and F1-score
-* Automated periodic model retraining
+---
 
-## Author
+## `requirements.txt`
+
+Defines the Python dependencies required by the application.
+
+Current dependencies:
+
+```text
+Flask==3.1.1
+Flask-SQLAlchemy==3.1.1
+PyMySQL==1.1.1
+```
+
+---
+
+## `templates/`
+
+Contains the Jinja2 HTML templates used to render the application's web interface.
+
+The templates are responsible for presenting:
+
+* Forms
+* Medicine information
+* Product information
+* Medical store information
+* Search results
+* Inventory/order information
+
+---
+
+## `static/`
+
+Contains static frontend resources such as:
+
+* CSS
+* JavaScript
+* Images
+* Other frontend assets
+
+---
+
+# 🌐 Application Routes
+
+The Flask backend currently provides routes for major application operations.
+
+Examples include:
+
+| Route              | Method    | Purpose                       |
+| ------------------ | --------- | ----------------------------- |
+| `/`                | GET       | Main application page         |
+| `/insert`          | GET, POST | Add medical store information |
+| `/medicines`       | GET, POST | Medicine/order management     |
+| `/list`            | GET       | Display stored records        |
+| `/delemp/<int:id>` | GET       | Delete a medicine record      |
+| `/search`          | GET, POST | Search medicines/products     |
+| `/addmp`           | POST      | Add medicine                  |
+| `/addpd`           | POST      | Add product                   |
+| `/items`           | GET       | Display medicines             |
+| `/items2`          | GET       | Display products              |
+| `/health`          | GET       | Application health check      |
+
+---
+
+# 🧪 Development
+
+For development, the application can be run using Flask's built-in development server.
+
+The application currently runs with:
+
+```python
+app.run(debug=True)
+```
+
+Debug mode should be disabled before deploying the application to a production environment.
+
+---
+
+# ☁️ Deployment Considerations
+
+The application is structured so that database configuration can be provided through environment variables.
+
+For production deployment, the following areas should be configured appropriately:
+
+* Production WSGI server
+* Environment variables
+* Database credentials
+* `SECRET_KEY`
+* Production database
+* Debug mode disabled
+* HTTPS
+* Application logging
+* Health monitoring
+
+The `/health` endpoint can be used as a basic application health check when deploying behind a cloud platform or load balancer.
+
+---
+
+# 🔮 Future Improvements
+
+Potential future improvements include:
+
+### Authentication & Authorization
+
+* User registration
+* Login/logout
+* Role-based access control
+* Admin dashboard
+* Store-manager accounts
+
+### Inventory
+
+* Medicine expiry-date tracking
+* Low-stock alerts
+* Batch management
+* Stock movement history
+* Automated reorder recommendations
+
+### Analytics
+
+* Inventory dashboard
+* Sales analytics
+* Stock trends
+* Product availability statistics
+* Monthly reports
+
+### Backend
+
+* REST API
+* Better request validation
+* Centralized error handling
+* Database migrations
+* Automated testing
+* Production logging
+
+### Deployment
+
+* Production WSGI configuration
+* Docker support
+* Cloud deployment
+* Managed MySQL database
+* CI/CD pipeline
+* Application monitoring
+
+---
+
+# 🎯 Project Objectives
+
+The main objectives of the project are:
+
+1. Digitize medical supply management.
+2. Reduce dependency on manual inventory records.
+3. Centralize medicine and product information.
+4. Provide database-backed order management.
+5. Improve medicine and product search.
+6. Provide a structured relational database architecture.
+7. Build a foundation that can be extended with authentication, analytics, automation, and cloud deployment.
+
+---
+
+# 📚 Learning Outcomes
+
+This project demonstrates practical implementation of:
+
+* Flask web development
+* Python backend development
+* SQLAlchemy ORM
+* Relational database management
+* MySQL connectivity
+* CRUD operations
+* HTML/Jinja2 templating
+* HTTP routing
+* Form handling
+* Environment-based configuration
+* Git and GitHub collaboration
+* Basic production deployment considerations
+
+---
+
+# 🤝 Collaboration
+
+This project is maintained collaboratively using Git and GitHub.
+
+The repository uses feature branches for development.
+
+Example:
+
+```bash
+git checkout -b feature-name
+```
+
+After making changes:
+
+```bash
+git add .
+git commit -m "Describe your changes"
+git push origin feature-name
+```
+
+Changes can then be submitted through a Pull Request for review and merging.
+
+---
+
+# 📌 Project Status
+
+**Status:** Active Development
+
+The current version focuses on core medical supply, medicine, product, order, inventory, search, and database management functionality.
+
+Future versions can extend the system with authentication, analytics, automated inventory alerts, testing, and production cloud deployment.
+
+---
+
+# 👨‍💻 Author
 
 **Shrish Ahankari**
 
-## License
+GitHub: [@OG-Shrish](https://github.com/OG-Shrish)
+
+---
+
+# 📄 License
 
 This project is licensed under the MIT License.
